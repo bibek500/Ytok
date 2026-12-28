@@ -92,39 +92,35 @@ jobs:
           PAYMENT_ENV: ${{ secrets.PAYMENT_ENV }}
           AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
         run: |
-          if [ -f .env.example ]; then
-            cp .env.example .env
-          else
-            touch .env
-          fi
           python3 - <<'PY'
           import os
-          keys = [
-              "PAYMENT_BACKEND_BASE_URL",
-              "ESEWA_PRODUCT_CODE",
-              "KHALTI_PUBLIC_KEY",
-              "PAYMENT_ENV",
-              "AGORA_APP_ID",
-          ]
-          with open(".env", "r", encoding="utf-8") as f:
-              lines = f.read().splitlines()
-          out = []
-          seen = set()
-          for line in lines:
-              replaced = False
-              for k in keys:
-                  if line.startswith(f"{k}=") and os.environ.get(k):
-                      out.append(f"{k}={os.environ[k]}")
-                      seen.add(k)
-                      replaced = True
-                      break
-              if not replaced:
-                  out.append(line)
-          for k in keys:
-              if k not in seen and os.environ.get(k):
-                  out.append(f"{k}={os.environ[k]}")
+          defaults = {
+              "PAYMENT_BACKEND_BASE_URL": "MY_PAYMENT_BACKEND_URL",
+              "ESEWA_PRODUCT_CODE": "EPAYTEST",
+              "KHALTI_PUBLIC_KEY": "MY_KHALTI_PUBLIC_KEY",
+              "PAYMENT_ENV": "SANDBOX",
+              "AGORA_APP_ID": "MY_AGORA_APP_ID",
+          }
+          values = {}
+          if os.path.exists(".env.example"):
+              with open(".env.example", "r", encoding="utf-8") as f:
+                  for line in f.read().splitlines():
+                      stripped = line.strip()
+                      if not stripped or stripped.startswith("#") or "=" not in stripped:
+                          continue
+                      k, v = stripped.split("=", 1)
+                      values[k.strip()] = v.strip()
+          for k, v in defaults.items():
+              values.setdefault(k, v)
+              if os.environ.get(k):
+                  values[k] = os.environ[k]
+          content = "\n".join(f"{k}={v}" for k, v in values.items()) + "\n"
           with open(".env", "w", encoding="utf-8") as f:
-              f.write("\n".join(out) + "\n")
+              f.write(content)
+          if not os.path.exists(".env.example"):
+              with open(".env.example", "w", encoding="utf-8") as f:
+                  f.write(content)
+          print("Configured BuildConfig keys:", ", ".join(values.keys()))
           PY
 
       - name: Setup Gradle 9.3.1
@@ -134,21 +130,24 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          set -o pipefail
+          CMD=""
           if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
-            echo "Building with ./gradlew"
             chmod +x gradlew
-            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+            CMD="./gradlew"
           else
-            echo "Wrapper missing or incomplete; building with Gradle 9.3.1"
             if ! command -v gradle >/dev/null 2>&1; then
-              echo "Downloading Gradle 9.3.1..."
               curl -sSL -o /tmp/gradle-9.3.1-bin.zip https://services.gradle.org/distributions/gradle-9.3.1-bin.zip
               sudo unzip -q -d /opt /tmp/gradle-9.3.1-bin.zip
               export PATH="/opt/gradle-9.3.1/bin:$PATH"
             fi
-            gradle --version
-            gradle :app:assembleDebug --no-daemon --stacktrace
+            CMD="gradle"
           fi
+          $CMD :app:assembleDebug --no-daemon 2>&1 | tee /tmp/gradle.log || {
+            echo "=== EXACT ERROR SUMMARY ==="
+            grep -nE "FAILURE:|What went wrong:|> Task .* FAILED|^e: |Unresolved reference|Could not resolve|Could not find|Exception|ERROR:" /tmp/gradle.log | tail -n 30 || tail -n 30 /tmp/gradle.log
+            exit 1
+          }
           ls -lh app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Ytok APK Artifact
