@@ -25,23 +25,53 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
+      - name: Configure Pre-installed Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" || true
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          SDKMANAGER=""
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          elif [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          else
+            FOUND="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            if [ -n "$FOUND" ]; then SDKMANAGER="$FOUND"; fi
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "build-tools;36.0.0" || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "build-tools;37.0.0" "platforms;android-37.0" || true
+            set -o pipefail
+          else
+            echo "WARNING: sdkmanager not found; relying on pre-installed SDK at $SDK_ROOT"
+          fi
+
+          echo "Installed platforms:"
+          ls -1 "$SDK_ROOT/platforms" 2>/dev/null || true
+          echo "Installed build-tools:"
+          ls -1 "$SDK_ROOT/build-tools" 2>/dev/null || true
 
       - name: Restore Debug Keystore
         run: |
-          if [ -f debug.keystore.base64 ]; then
+          if [ -s debug.keystore.base64 ]; then
             tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
             echo "Decoded debug.keystore from debug.keystore.base64"
           else
-            echo "ERROR: debug.keystore.base64 not found in repository."
-            exit 1
+            echo "WARNING: debug.keystore.base64 not found in repo; generating fallback debug.keystore"
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Prepare Optional Public App Config (.env)
@@ -52,7 +82,11 @@ jobs:
           PAYMENT_ENV: ${{ secrets.PAYMENT_ENV }}
           AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
         run: |
-          cp .env.example .env
+          if [ -f .env.example ]; then
+            cp .env.example .env
+          else
+            touch .env
+          fi
           python3 - <<'PY'
           import os
           keys = [
@@ -88,8 +122,12 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          if [ ! -f gradlew ]; then
+            echo "ERROR: gradlew missing from repository."
+            exit 1
+          fi
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload Ytok APK Artifact
         uses: actions/upload-artifact@v4
