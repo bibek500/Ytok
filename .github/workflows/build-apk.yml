@@ -117,17 +117,20 @@ jobs:
               f.write("\n".join(out) + "\n")
           PY
 
-      - name: Setup Gradle Cache
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
       - name: Build Debug APK
         run: |
-          if [ ! -f gradlew ]; then
-            echo "ERROR: gradlew missing from repository."
-            exit 1
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          else
+            echo "gradlew not in repo; building with Gradle 9.3.1"
+            gradle :app:assembleDebug --no-daemon --stacktrace
           fi
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload Ytok APK Artifact
         uses: actions/upload-artifact@v4
