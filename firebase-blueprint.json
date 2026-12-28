@@ -1,0 +1,442 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-side admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Admin user UID" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "MODERATOR"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Admin-configurable monetization, withdrawal, currency, and coin rules.",
+      "type": "object",
+      "properties": {
+        "minFollowers": { "type": "integer" },
+        "minViews": { "type": "integer" },
+        "minWithdrawalNpr": { "type": "integer" },
+        "revenueRatePer1kViewsNpr": { "type": "number" },
+        "coinPriceNprPer100": { "type": "integer" },
+        "platformNote": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["minFollowers", "minViews", "minWithdrawalNpr", "revenueRatePer1kViewsNpr", "coinPriceNprPer100", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public Ytok creator profile (strictly no PII such as email or phone).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "ytokId": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "country": { "type": "string" },
+        "language": { "type": "string" },
+        "privateAccount": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "monetized": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "totalViews": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "ytokId", "country", "language", "privateAccount", "verified", "monetized", "suspended", "followersCount", "followingCount", "likesCount", "totalViews", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII and preferences accessible only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "timezone": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "notifyLikes": { "type": "boolean" },
+        "notifyComments": { "type": "boolean" },
+        "notifyFollowers": { "type": "boolean" },
+        "notifyLive": { "type": "boolean" },
+        "notifyGifts": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Short video, photo, or photo slideshow post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "postType": { "type": "string", "enum": ["VIDEO", "PHOTO", "SLIDESHOW"] },
+        "mediaUri": { "type": "string" },
+        "mediaUris": { "type": "array" },
+        "coverColorHex": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "musicId": { "type": "string" },
+        "musicTitle": { "type": "string" },
+        "musicArtist": { "type": "string" },
+        "filterName": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "country": { "type": "string" },
+        "language": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "likesCount": { "type": "integer" },
+        "dislikesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "savesCount": { "type": "integer" },
+        "removed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "authorVerified", "postType", "caption", "hashtags", "visibility", "likesCount", "dislikesCount", "commentsCount", "sharesCount", "viewsCount", "savesCount", "removed", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a video or photo post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorVerified", "text", "createdAt"]
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "description": "Per-user like or dislike state on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["LIKE", "DISLIKE"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "updatedAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "Active or past Ytok LIVE room metadata.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostUsername": { "type": "string" },
+        "hostDisplayName": { "type": "string" },
+        "hostAvatarUrl": { "type": "string" },
+        "hostVerified": { "type": "boolean" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "country": { "type": "string" },
+        "status": { "type": "string", "enum": ["LIVE", "ENDED"] },
+        "multiGuest": { "type": "boolean" },
+        "viewerCount": { "type": "integer" },
+        "heartsCount": { "type": "integer" },
+        "giftsTotalCoins": { "type": "integer" },
+        "accentColorHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostUsername", "hostDisplayName", "hostVerified", "title", "category", "country", "status", "multiGuest", "viewerCount", "heartsCount", "giftsTotalCoins", "createdAt", "updatedAt"]
+    },
+    "LiveComment": {
+      "title": "LiveComment",
+      "description": "Real-time chat message or gift event inside a LIVE room.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "senderVerified": { "type": "boolean" },
+        "text": { "type": "string" },
+        "kind": { "type": "string", "enum": ["CHAT", "GIFT", "SYSTEM"] },
+        "giftName": { "type": "string" },
+        "giftCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderUsername", "senderVerified", "text", "kind", "createdAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Creator wallet balance and virtual coin holdings (NPR base currency).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "currency": { "type": "string" },
+        "availableNpr": { "type": "number" },
+        "pendingNpr": { "type": "number" },
+        "totalEarningsNpr": { "type": "number" },
+        "videoEarningsNpr": { "type": "number" },
+        "giftEarningsNpr": { "type": "number" },
+        "rewardEarningsNpr": { "type": "number" },
+        "coinBalance": { "type": "integer" },
+        "totalGiftsSentCoins": { "type": "integer" },
+        "totalGiftsReceivedCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "currency", "availableNpr", "pendingNpr", "totalEarningsNpr", "videoEarningsNpr", "giftEarningsNpr", "rewardEarningsNpr", "coinBalance", "totalGiftsSentCoins", "totalGiftsReceivedCoins", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable receipt record for wallet and coin operations.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["COIN_PURCHASE_REQUEST", "GIFT_SENT", "GIFT_RECEIVED", "VIDEO_EARNING", "WITHDRAWAL_REQUEST", "ADMIN_ADJUSTMENT"] },
+        "amountNpr": { "type": "number" },
+        "coins": { "type": "integer" },
+        "currency": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "COMPLETED", "REJECTED", "REQUIRES_GATEWAY"] },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amountNpr", "coins", "currency", "title", "status", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Creator payout request (never marked paid without gateway/admin confirmation).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "method": { "type": "string", "enum": ["ESEWA", "KHALTI", "FONEPAY", "BANK_TRANSFER", "INTERNATIONAL"] },
+        "accountLabel": { "type": "string" },
+        "amountNpr": { "type": "number" },
+        "currency": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_REVIEW", "APPROVED_AWAITING_PAYOUT", "PAID_CONFIRMED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "method", "accountLabel", "amountNpr", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "MonetizationApplication": {
+      "title": "MonetizationApplication",
+      "description": "Creator application for Ytok monetization review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "followersAtApply": { "type": "integer" },
+        "viewsAtApply": { "type": "integer" },
+        "guidelinesAccepted": { "type": "boolean" },
+        "identityNote": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "followersAtApply", "viewsAtApply", "guidelinesAccepted", "identityNote", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationApplication": {
+      "title": "VerificationApplication",
+      "description": "Blue verified badge request reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "category": { "type": "string" },
+        "reason": { "type": "string" },
+        "portfolioUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "displayName", "category", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Safety, copyright, or community guidelines report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["POST", "USER", "LIVE"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "MusicTrack": {
+      "title": "MusicTrack",
+      "description": "Licensed or original sound track metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "language": { "type": "string" },
+        "category": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "licenseType": { "type": "string", "enum": ["LICENSED", "ORIGINAL_SOUND", "ROYALTY_FREE"] },
+        "territories": { "type": "string" },
+        "playsCount": { "type": "integer" },
+        "trending": { "type": "boolean" },
+        "newRelease": { "type": "boolean" },
+        "accentColorHex": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "artist", "language", "category", "durationSec", "licenseType", "territories", "playsCount", "trending", "newRelease", "createdAt", "updatedAt"]
+    },
+    "GiftItem": {
+      "title": "GiftItem",
+      "description": "Admin-configurable virtual gift item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "coinCost": { "type": "integer" },
+        "iconKey": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "coinCost", "iconKey", "active", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification event.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorUsername": { "type": "string" },
+        "type": { "type": "string", "enum": ["FOLLOW", "LIKE", "COMMENT", "MENTION", "LIVE", "GIFT", "MESSAGE", "MONETIZATION", "WITHDRAWAL", "VERIFICATION", "ANNOUNCEMENT"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorUsername", "type", "title", "body", "read", "createdAt"]
+    },
+    "SavedRef": {
+      "title": "SavedRef",
+      "description": "User reference to a saved/favorited post, follow, follower, or blocked user.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string" },
+        "label": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "createdAt"]
+    },
+    "DraftPost": {
+      "title": "DraftPost",
+      "description": "User's private unpublished video or photo draft.",
+      "type": "object",
+      "properties": {
+        "postType": { "type": "string", "enum": ["VIDEO", "PHOTO", "SLIDESHOW"] },
+        "mediaUri": { "type": "string" },
+        "coverColorHex": { "type": "string" },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "musicTitle": { "type": "string" },
+        "musicArtist": { "type": "string" },
+        "filterName": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postType", "caption", "hashtags", "durationSec", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging conversation between two users.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Individual direct message with denormalized participantUids.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "senderId", "senderUsername", "text", "createdAt"]
+    },
+    "AdSlot": {
+      "title": "AdSlot",
+      "description": "Admin-managed promotional ad placement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "sponsor": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "region": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "sponsor", "ctaLabel", "region", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Admin role records" },
+    "/admin_settings/{settingId}": { "schema": { "$ref": "#/entities/PlatformSettings" }, "description": "Global platform configuration" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public creator profiles" },
+    "/users/{userId}/private/{docId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Private PII and user settings" },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Per-user notifications" },
+    "/users/{userId}/saved/{postId}": { "schema": { "$ref": "#/entities/SavedRef" }, "description": "Saved/favorited posts" },
+    "/users/{userId}/drafts/{draftId}": { "schema": { "$ref": "#/entities/DraftPost" }, "description": "Private post drafts" },
+    "/users/{userId}/following/{targetUid}": { "schema": { "$ref": "#/entities/SavedRef" }, "description": "Following graph" },
+    "/users/{userId}/followers/{followerUid}": { "schema": { "$ref": "#/entities/SavedRef" }, "description": "Followers graph" },
+    "/users/{userId}/blocked/{targetUid}": { "schema": { "$ref": "#/entities/SavedRef" }, "description": "Blocked users list" },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Short video, photo, and slideshow posts" },
+    "/posts/{postId}/comments/{commentId}": { "schema": { "$ref": "#/entities/Comment" }, "description": "Post comments" },
+    "/posts/{postId}/reactions/{reactorUid}": { "schema": { "$ref": "#/entities/Reaction" }, "description": "User likes/dislikes" },
+    "/live_streams/{streamId}": { "schema": { "$ref": "#/entities/LiveStream" }, "description": "LIVE rooms" },
+    "/live_streams/{streamId}/comments/{commentId}": { "schema": { "$ref": "#/entities/LiveComment" }, "description": "LIVE room chat & gifts" },
+    "/live_streams/{streamId}/banned/{targetUid}": { "schema": { "$ref": "#/entities/SavedRef" }, "description": "LIVE banned viewers" },
+    "/wallets/{userId}": { "schema": { "$ref": "#/entities/Wallet" }, "description": "Creator wallets in NPR and virtual coins" },
+    "/transactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Wallet and gift receipts" },
+    "/withdrawals/{withdrawalId}": { "schema": { "$ref": "#/entities/WithdrawalRequest" }, "description": "Withdrawal payout requests" },
+    "/monetization_applications/{appId}": { "schema": { "$ref": "#/entities/MonetizationApplication" }, "description": "Monetization applications" },
+    "/verification_applications/{appId}": { "schema": { "$ref": "#/entities/VerificationApplication" }, "description": "Blue badge applications" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Moderation and copyright reports" },
+    "/music_tracks/{trackId}": { "schema": { "$ref": "#/entities/MusicTrack" }, "description": "Licensed music library" },
+    "/gifts/{giftId}": { "schema": { "$ref": "#/entities/GiftItem" }, "description": "Virtual gift catalog" },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "DM conversations" },
+    "/conversations/{convId}/messages/{msgId}": { "schema": { "$ref": "#/entities/DirectMessage" }, "description": "DM messages" },
+    "/ads/{adId}": { "schema": { "$ref": "#/entities/AdSlot" }, "description": "Platform advertisements" }
+  }
+}

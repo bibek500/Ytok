@@ -1,0 +1,56 @@
+rules_version = '2';
+
+// Hardened Firebase Storage rules for Ytok (videos, photos, slideshows, and profile avatars)
+// Deploy in Firebase Console -> Storage -> Rules (after activating Storage -> Get started).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidImage() {
+      return request.resource != null &&
+             request.resource.contentType.matches('image/.*') &&
+             request.resource.size > 0 &&
+             request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    function isValidAvatar() {
+      return request.resource != null &&
+             request.resource.contentType.matches('image/.*') &&
+             request.resource.size > 0 &&
+             request.resource.size <= 5 * 1024 * 1024;
+    }
+
+    function isValidVideo() {
+      return request.resource != null &&
+             request.resource.contentType.matches('video/.*') &&
+             request.resource.size > 0 &&
+             request.resource.size <= 100 * 1024 * 1024;
+    }
+
+    // User profile avatars
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidAvatar();
+      allow delete: if isOwner(userId);
+    }
+
+    // User uploaded short videos, photos, and slideshow images
+    match /users/{userId}/posts/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId) && (isValidVideo() || isValidImage());
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

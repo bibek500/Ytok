@@ -1,0 +1,6 @@
+{
+  "name": "Ytok",
+  "description": "Global short video, LIVE streaming, creator monetization, wallet, and social community platform designed for Nepal and the world.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
